@@ -11,6 +11,7 @@ const WATCHED_FILES = [
   'lib/settings.mjs',
   'lib/theme-css.mjs',
   'lib/caret-client.js',
+  'lib/fx-client.js',
   'lib/cdp-host.mjs',
   'lib/sidecar-ui.mjs',
   'sidecars/theme/main.mjs'

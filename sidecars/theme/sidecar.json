@@ -4,7 +4,7 @@
     "main.mjs"
   ],
   "env": {
-    "AGY_CLAUDE_STYLE_VERSION": "1.1.8",
+    "AGY_CLAUDE_STYLE_VERSION": "2.0.0",
     "NODE_USE_ENV_PROXY": "0"
   },
   "restart_policy": "always",

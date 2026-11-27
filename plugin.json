@@ -1,10 +1,10 @@
 {
   "name": "agy-claude-style",
   "displayName": "Claude Style & Gliding Caret",
-  "version": "1.1.8",
+  "version": "2.0.0",
   "author": "Sz3RO",
   "repository": "https://github.com/Sz3RO/agy-claude-style",
-  "description": "Claude Code Desktop warm theme and GPU-composited Glides-along composer caret motion (ported from dsh-claude-style) for Antigravity 2.0.",
+  "description": "Optical Claude/Prism/Aurora themes, damped-spring choreography, GPU Glides-along caret, pixel mascots, character ripple sea, and bundled JetBrainsMono NF + Claude fonts for Antigravity 2.0.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Open the Claude Style sidecar panel to switch theme presets",
