@@ -1,7 +1,7 @@
 {
   "name": "agy-claude-style",
   "displayName": "Claude Style & Gliding Caret",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "author": "Sz3RO",
   "repository": "https://github.com/Sz3RO/agy-claude-style",
   "description": "Claude Code Desktop warm theme and GPU-composited Glides-along composer caret motion (ported from dsh-claude-style) for Antigravity 2.0.",

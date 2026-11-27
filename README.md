@@ -27,10 +27,7 @@ Claude Code Desktop theme, Vietnamese-safe typography, and GPU-composited **Glid
    git clone https://github.com/Sz3RO/agy-claude-style.git ~/.gemini/config/plugins/agy-claude-style
    ```
 2. Ensure Antigravity 2.0 is running with its local CDP debug port (`--remote-debugging-port=0`, automatically enabled if `agy-powertools` is installed).
-3. *(Optional)* If you have Claude Desktop installed locally and want the `Claude` / `Claude+JB` font presets to load the official Anthropic WOFF2 fonts from your local installation:
-   ```bash
-   node ~/.gemini/config/plugins/agy-claude-style/scripts/extract-claude-fonts.mjs
-   ```
+3. All fonts (`JetBrainsMonoNerdFont` Regular/Bold/Italic + Claude Desktop `Anthropic*` variable `.woff2`) are bundled directly in `assets/fonts/` and loaded via relative plugin paths (`FontFace` API) — no OS font installation required on Windows, macOS, or Linux. (To re-extract updated Claude Desktop fonts locally on Windows/macOS, run `node scripts/extract-claude-fonts.mjs`.)
 4. Open the **Claude Style** panel in Antigravity's auxiliary pane to customize presets, caret motion, and custom CSS.
 
 ## Credits
