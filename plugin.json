@@ -1,7 +1,7 @@
 {
   "name": "agy-claude-style",
   "displayName": "Claude Style & Gliding Caret",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "author": "Sz3RO",
   "repository": "https://github.com/Sz3RO/agy-claude-style",
   "description": "Optical Claude/Prism/Aurora themes, damped-spring choreography, GPU Glides-along caret, pixel mascots, character ripple sea, and bundled JetBrainsMono NF + Claude fonts for Antigravity 2.0.",
