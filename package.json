@@ -1,0 +1,11 @@
+{
+  "name": "agy-claude-style",
+  "version": "1.1.6",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sz3RO/agy-claude-style.git"
+  },
+  "description": "Claude Code Desktop theme and Glides-along composer caret motion for Antigravity 2.0"
+}

@@ -1,0 +1,9 @@
+# Proprietary Claude Desktop font binaries extracted locally (use scripts/extract-claude-fonts.mjs)
+assets/fonts/*.woff2
+assets/fonts/*.ttf
+assets/fonts/*.otf
+
+node_modules/
+*.tmp
+.DS_Store
+Thumbs.db
