@@ -6,7 +6,10 @@ Zero npm runtime dependencies · Non-invasive CDP live injection (never patches 
 
 ---
 
-## Highlights (`v2.2.1`)
+## Highlights (`v2.2.2`)
+
+- **Fast-Paint Startup (`120ms` burst-poll + deferred font upload)**:
+  - Injects the lightweight theme stylesheet immediately upon CDP attach in parallel with page setup, while uploading offline fonts in the background so cold-start theme flash is minimized without modifying `app.asar`.
 
 - **9 Curated Themes + Auto Follow OS Light/Dark**:
   - Dark: `Claude Warm Dark` (default), `Claude Midnight`, `Prism Obsidian`, `Aurora Gemini`, `Aurora Emerald`, `Aurora Amethyst`.

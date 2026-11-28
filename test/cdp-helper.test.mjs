@@ -18,7 +18,7 @@ import {
   patchWindowsShortcuts
 } from '../scripts/cdp-doctor.mjs';
 import { DEFAULT_SETTINGS } from '../lib/settings.mjs';
-import { buildInjectedSource } from '../lib/cdp-host.mjs';
+import { buildFastPaintScript, buildInjectedSource, computePollDelayMs } from '../lib/cdp-host.mjs';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCTOR_SCRIPT = join(REPO_ROOT, 'scripts', 'cdp-doctor.mjs');
@@ -279,4 +279,28 @@ test('buildInjectedSource produces syntactically valid JS containing all runtime
     assert.ok(src.includes(`"osScheme":"${osScheme}"`));
     assert.doesNotThrow(() => new Function(src));
   }
+});
+
+test('buildFastPaintScript emits tiny CSS-only first-paint payload and computePollDelayMs uses startup burst', () => {
+  assert.equal(buildFastPaintScript({ ...DEFAULT_SETTINGS, enabled: false }), '');
+
+  const fastDark = buildFastPaintScript(DEFAULT_SETTINGS, { osScheme: 'dark' });
+  assert.ok(fastDark.includes('agy-claude-style-css'));
+  assert.ok(fastDark.includes('#262624'));
+  assert.ok(!fastDark.includes('__agyCsCrabAssets'), 'Fast paint must exclude heavy FX bundles');
+  assert.ok(!fastDark.includes('__agyCsRippleEngine'), 'Fast paint must exclude ripple engine');
+  assert.ok(fastDark.length < 30000, `Fast paint payload should stay lightweight, got ${fastDark.length}`);
+  assert.doesNotThrow(() => new Function(fastDark));
+
+  const fastLightAuto = buildFastPaintScript(
+    { ...DEFAULT_SETTINGS, themeFollowOs: true, themeLightPreset: 'claude-warm-light' },
+    { osScheme: 'light' }
+  );
+  assert.ok(fastLightAuto.includes('#FAF9F5'));
+  assert.ok(fastLightAuto.includes('claude-warm-light'));
+
+  assert.equal(computePollDelayMs({ connected: false, elapsedMs: 0 }), 120);
+  assert.equal(computePollDelayMs({ connected: false, elapsedMs: 5000 }), 120);
+  assert.equal(computePollDelayMs({ connected: true, elapsedMs: 500 }), 3500);
+  assert.equal(computePollDelayMs({ connected: false, elapsedMs: 12000 }), 3500);
 });

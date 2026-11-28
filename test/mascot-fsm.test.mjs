@@ -150,9 +150,10 @@ test('cellSize and frameOffset compute exact integer pixel-aligned transforms ac
   }
 });
 
-test('fx-client.js v2.2.1 wires integer scales, reduced-motion timer, MO filter, and fallback canvas', () => {
+test('fx-client.js wires integer scales, reduced-motion timer, MO filter, and fallback canvas', () => {
+  const pkgVersion = JSON.parse(readFileSync(join(ROOT_DIR, 'package.json'), 'utf8')).version;
   const src = readFileSync(join(ROOT_DIR, 'lib', 'fx-client.js'), 'utf8');
-  assert.match(src, /const FX_VERSION = '2\.2\.1';/);
+  assert.ok(src.includes(`const FX_VERSION = '${pkgVersion}';`), `FX_VERSION must match package.json (${pkgVersion})`);
   assert.match(src, /CRAB_SCALES\s*=\s*\{\s*sm:\s*1,\s*md:\s*2,\s*lg:\s*3\s*\}/);
   assert.match(src, /nextDecisionAt/);
   assert.match(src, /isPluginOwnNode/);
