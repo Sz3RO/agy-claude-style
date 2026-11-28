@@ -12,9 +12,11 @@ test('Sidecar HTTP UI serves panel HTML, fonts, auth-protected settings, scene p
   const token = 'test-secret-token';
   const pushed = [];
   let restarted = 0;
+  let reloaded = 0;
   const store = createSettingsStore(dir);
   const fakeCdp = {
     pushSettings: async s => { pushed.push(s); },
+    reload: async () => { reloaded += 1; },
     status: () => ({ connected: true, windowCount: 1, cdpPort: 9222, osScheme: 'light', lastError: '' })
   };
   let fakeUpdState = {
@@ -171,15 +173,19 @@ test('Sidecar HTTP UI serves panel HTML, fonts, auth-protected settings, scene p
     assert.equal(resetData.cdp?.connected, true);
     assert.ok(pushed.length >= 3);
 
-    // /api/restart invokes onRestart callback
+    // /api/restart performs in-process cdpHost.reload() without killing the sidecar process
     const restartRes = await fetch(`${base}/api/restart`, {
       method: 'POST',
       headers: authHeaders,
       body: '{}'
     });
     assert.equal(restartRes.status, 200);
+    const restartData = await restartRes.json();
+    assert.equal(restartData.reloaded, true);
+    assert.ok(typeof restartData.bootId === 'string' && restartData.bootId.length > 0);
+    assert.equal(reloaded, 1);
     await new Promise(r => setTimeout(r, 120));
-    assert.equal(restarted, 2);
+    assert.equal(restarted, 1, 'Reload must not invoke process-killing onRestart');
 
     // buildPayload includes scenePreset for fx-client topbar sync
     const payload = buildPayload(resetData.settings, { osScheme: 'light' });
