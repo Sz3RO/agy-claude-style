@@ -1,11 +1,11 @@
 {
   "name": "agy-claude-style",
   "displayName": "Claude Style & Gliding Caret",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "author": "Sz3RO",
   "license": "MIT",
   "repository": "https://github.com/Sz3RO/agy-claude-style",
-  "description": "Optical Claude/Prism/Aurora themes, Auto OS Light/Dark, Scene Presets, GPU Glides-along caret, 19-state pixel mascot, 2D wave character ripple sea, and bundled JetBrainsMono NF + Claude fonts for Antigravity 2.0.",
+  "description": "Optical Claude/Prism/Aurora themes, Auto OS Light/Dark, Scene Presets, GPU Glides-along caret, 19-state pixel mascot, 2D wave character ripple sea, and bundled JetBrainsMono NF + optional local Claude fonts for Antigravity 2.0.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Open the Claude Style sidecar panel to switch theme presets",

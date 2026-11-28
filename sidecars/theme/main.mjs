@@ -7,6 +7,8 @@ import { startSidecarUi } from '../../lib/sidecar-ui.mjs';
 
 const ROOT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WATCHED_FILES = [
+  'package.json',
+  'lib/paths.mjs',
   'lib/fonts.mjs',
   'lib/settings.mjs',
   'lib/theme-css.mjs',
@@ -32,21 +34,37 @@ const settingsStore = createSettingsStore();
 const cdpHost = startCdpHost({ settingsStore });
 
 let shuttingDown = false;
+let closeUi = async () => {};
 async function shutdown(code = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
   clearInterval(watchTimer);
-  try { await cdpHost.stop(); } catch {}
+  try {
+    await Promise.race([
+      cdpHost.stop(),
+      new Promise(resolve => setTimeout(resolve, 1500))
+    ]);
+  } catch {}
   try { await closeUi(); } catch {}
   process.exit(code);
 }
 
-const closeUi = await startSidecarUi({
-  version: pkg.version,
-  settingsStore,
-  cdpHost,
-  onRestart: () => shutdown(0)
-});
+try {
+  closeUi = await startSidecarUi({
+    version: pkg.version,
+    settingsStore,
+    cdpHost,
+    onRestart: () => shutdown(0)
+  });
+} catch (err) {
+  try {
+    await Promise.race([
+      cdpHost.stop(),
+      new Promise(resolve => setTimeout(resolve, 1500))
+    ]);
+  } catch {}
+  throw err;
+}
 
 // Auto-exit on code update so Antigravity's restart_policy="always" respawns with fresh modules
 const watchTimer = setInterval(() => {

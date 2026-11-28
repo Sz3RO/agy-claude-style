@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fsm from '../lib/mascot-fsm.cjs';
 import crabAssets from '../lib/crab-assets.cjs';
 
-test('crab-assets provides all 19 dual-layer pixel sprite sheets', () => {
+const ROOT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+test('crab-assets provides all 19 dual-layer pixel sprite sheets with matching PNG dimensions', () => {
   const required = [
     'idle', 'idle-look', 'idle-wave', 'idle-laptop',
     'thinking', 'typing', 'music', 'conducting', 'building',
@@ -17,6 +22,17 @@ test('crab-assets provides all 19 dual-layer pixel sprite sheets', () => {
     assert.ok(sheet && sheet.frames > 0 && Array.isArray(sheet.box) && sheet.box.length === 4, `Valid sheet for ${key}`);
     assert.ok(urls?.body?.startsWith('data:image/png;base64,'), `Body sprite PNG for ${key}`);
     assert.ok(urls?.ink?.startsWith('data:image/png;base64,'), `Ink mask PNG for ${key}`);
+
+    const cols = sheet.columns || 8;
+    const rows = Math.ceil(sheet.frames / cols);
+    const expW = (sheet.box[2] + crabAssets.CRAB_GUTTER * 2) * cols;
+    const expH = (sheet.box[3] + crabAssets.CRAB_GUTTER * 2) * rows;
+    const bodyBuf = Buffer.from(urls.body.split(',')[1], 'base64');
+    const inkBuf = Buffer.from(urls.ink.split(',')[1], 'base64');
+    assert.equal(bodyBuf.readUInt32BE(16), expW, `${key} body PNG width mismatch`);
+    assert.equal(bodyBuf.readUInt32BE(20), expH, `${key} body PNG height mismatch`);
+    assert.equal(inkBuf.readUInt32BE(16), expW, `${key} ink PNG width mismatch`);
+    assert.equal(inkBuf.readUInt32BE(20), expH, `${key} ink PNG height mismatch`);
   }
 });
 
@@ -70,7 +86,54 @@ test('FSM handles sleeping -> waking -> idle, happy/error moments, and reaction 
   assert.equal(fsm.decideStage(stage, t1 + 7000, errLevel, noExtras).key, 'error');
 });
 
-test('cellSize and frameOffset compute exact pixel-aligned transforms across scales', () => {
+test('triggerReaction clears waking so clicking a sleeping mascot does not replay waking afterward', () => {
+  const t0 = 50_000;
+  const stage = fsm.freshStage(t0);
+  const idle = fsm.levelFromActiveInfo({});
+  const noExtras = { extrasAllowed: false, extras: [], random: () => 0.5 };
+
+  // Enter sleeping
+  fsm.decideStage(stage, t0 + fsm.SLEEP_AFTER_MS + 10, idle, noExtras);
+  assert.equal(stage.asleep, true);
+
+  // Trigger click reaction directly on sleeping mascot
+  const tClick = t0 + fsm.SLEEP_AFTER_MS + 100;
+  fsm.triggerReaction(stage, 'poke-left', 'once', tClick);
+  assert.equal(stage.asleep, false);
+  assert.equal(stage.waking, false, 'triggerReaction must clear waking flag');
+
+  const d1 = fsm.decideStage(stage, tClick, idle, noExtras);
+  assert.equal(d1.key, 'poke-left');
+  stage.reaction.fresh = false;
+  fsm.finishStage(stage, 'poke-left', tClick + 800, () => 0.5);
+
+  const d2 = fsm.decideStage(stage, tClick + 800, idle, noExtras);
+  assert.equal(d2.key, 'idle', 'Must return to idle after poke-left rather than replaying waking');
+});
+
+test('nextDecisionAt schedules exact timed completion for once animations (reduced-motion safety)', () => {
+  const t0 = 10_000;
+  const stage = fsm.freshStage(t0);
+  const idle = fsm.levelFromActiveInfo({});
+  const playMs = key => (crabAssets.CRAB_SHEETS[key]?.frames || 10) * crabAssets.CRAB_FRAME_MS;
+
+  fsm.triggerReaction(stage, 'poke-right', 'once', t0);
+  const picked = fsm.decideStage(stage, t0, idle, { extrasAllowed: false, extras: [] });
+  stage.reaction.fresh = false;
+  stage.current = { key: picked.key, mode: picked.mode, priority: picked.priority, start: t0, done: false };
+
+  const expectedEnd = t0 + playMs('poke-right');
+  const nextAt = fsm.nextDecisionAt(stage, t0, false, playMs);
+  assert.equal(nextAt, expectedEnd);
+
+  // Complete on timer fire without frame loop
+  stage.current.done = true;
+  fsm.finishStage(stage, 'poke-right', expectedEnd, () => 0.5);
+  const after = fsm.decideStage(stage, expectedEnd, idle, { extrasAllowed: false, extras: [] });
+  assert.equal(after.key, 'idle');
+});
+
+test('cellSize and frameOffset compute exact integer pixel-aligned transforms across integer scales', () => {
   const sheet = crabAssets.CRAB_SHEETS.idle;
   const [cw, ch] = fsm.cellSize(sheet, crabAssets.CRAB_GUTTER);
   assert.equal(cw, sheet.box[2] + 2);
@@ -78,4 +141,26 @@ test('cellSize and frameOffset compute exact pixel-aligned transforms across sca
   assert.equal(fsm.frameOffset(sheet, 0, 1, 2), 'translate3d(-2px, -2px, 0)');
   assert.equal(fsm.frameOffset(sheet, 1, 1, 2), `translate3d(${-(cw + 1) * 2}px, -2px, 0)`);
   assert.equal(fsm.frameOffset(sheet, 8, 1, 2), `translate3d(-2px, ${-(ch + 1) * 2}px, 0)`);
+
+  for (const scale of [1, 2, 3]) {
+    for (const [key, s] of Object.entries(crabAssets.CRAB_SHEETS)) {
+      const tr = fsm.frameOffset(s, Math.min(3, s.frames - 1), crabAssets.CRAB_GUTTER, scale);
+      assert.match(tr, /^translate3d\(-?\d+px, -?\d+px, 0\)$/, `${key}@${scale}x must be integer px: ${tr}`);
+    }
+  }
+});
+
+test('fx-client.js v2.2.1 wires integer scales, reduced-motion timer, MO filter, and fallback canvas', () => {
+  const src = readFileSync(join(ROOT_DIR, 'lib', 'fx-client.js'), 'utf8');
+  assert.match(src, /const FX_VERSION = '2\.2\.1';/);
+  assert.match(src, /CRAB_SCALES\s*=\s*\{\s*sm:\s*1,\s*md:\s*2,\s*lg:\s*3\s*\}/);
+  assert.match(src, /nextDecisionAt/);
+  assert.match(src, /isPluginOwnNode/);
+  assert.match(src, /onFallbackCanvas/);
+  assert.match(src, /loseContext:\s*true/);
+  assert.match(src, /loseContext:\s*false/);
+  assert.match(src, /pointercancel/);
+  assert.match(src, /aria-expanded/);
+  assert.match(src, /mascotTucked/);
+  assert.match(src, /rippleError/);
 });

@@ -1,9 +1,12 @@
 {
   "name": "agy-claude-style",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "private": true,
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "cdp:check": "node scripts/cdp-doctor.mjs check"
@@ -12,5 +15,5 @@
     "type": "git",
     "url": "https://github.com/Sz3RO/agy-claude-style.git"
   },
-  "description": "Optical Claude/Prism/Aurora themes, 2D wave ripple sea, 19-state pixel mascot, GPU Glides-along caret, Auto OS Light/Dark, Scene Presets, and bundled offline fonts for Antigravity 2.0"
+  "description": "Optical Claude/Prism/Aurora themes, 2D wave ripple sea, 19-state pixel mascot, GPU Glides-along caret, Auto OS Light/Dark, Scene Presets, and bundled JetBrainsMono NF fonts for Antigravity 2.0"
 }

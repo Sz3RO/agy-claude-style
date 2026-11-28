@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -77,7 +77,40 @@ test('Scene presets apply cleanly and detectScenePreset identifies full/focus/ec
 
   const custom = normalizeSettings({ ...full, homeRipple: false });
   assert.equal(detectScenePreset(custom), 'custom');
+  assert.equal(detectScenePreset({ ...full, enabled: false }), 'custom');
+  assert.equal(detectScenePreset({ ...full, floatingComposer: false }), 'custom');
+  assert.equal(detectScenePreset({ ...full, topBarSwitcher: false }), 'custom');
+  assert.equal(detectScenePreset({ ...full, codeBlockCollapse: false }), 'custom');
+  assert.equal(detectScenePreset({ ...full, caretMotion: 'native' }), 'custom');
   assert.equal(applyScenePresetPatch(full, 'nonexistent'), null);
+
+  // Applying a scene preset while disabled re-enables and matches detectScenePreset
+  const disabled = normalizeSettings({ ...eco, enabled: false, floatingComposer: false, caretMotion: 'native' });
+  const reenabled = normalizeSettings({ ...disabled, ...applyScenePresetPatch(disabled, 'focus') });
+  assert.equal(reenabled.enabled, true);
+  assert.equal(detectScenePreset(reenabled), 'focus');
+});
+
+test('normalizeSettings truncates multi-byte UTF-8 customCss safely within 64KB without splitting surrogates', () => {
+  const emojiChunk = '/* 🦀 Tiếng Việt */ ';
+  const oversized = emojiChunk.repeat(4000);
+  assert.ok(Buffer.byteLength(oversized, 'utf8') > 64 * 1024);
+  const s = normalizeSettings({ customCss: oversized });
+  assert.ok(Buffer.byteLength(s.customCss, 'utf8') <= 64 * 1024);
+  assert.ok(Buffer.byteLength(s.customCss, 'utf8') >= 64 * 1024 - 4);
+  // Ensure no lone UTF-16 surrogates remain at truncation boundary
+  assert.equal(s.customCss.isWellFormed ? s.customCss.isWellFormed() : true, true);
+});
+
+test('createSettingsStore recovers gracefully from corrupt settings.json', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'agy-cs-corrupt-'));
+  try {
+    writeFileSync(join(dir, 'settings.json'), '{not-valid-json!!!', 'utf8');
+    const store = createSettingsStore(dir);
+    assert.deepEqual(store.get(), DEFAULT_SETTINGS);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('createSettingsStore persists atomically and resets cleanly', () => {

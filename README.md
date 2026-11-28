@@ -1,12 +1,12 @@
 # agy-claude-style
 
-**Native Antigravity 2.0 Sidecar Plugin** — Optical Claude / Prism / Aurora themes, Auto OS Light/Dark sync, 1-click Scene Presets, GPU-composited `Glides along` composer caret, 19-state pixel mascot (`Clawd` / `Cat` / `Stack`), WebGL2 2D wave Character-Matrix Ripple Sea, and bundled offline fonts (`JetBrainsMono Nerd Font` + Claude Desktop variable fonts).
+**Native Antigravity 2.0 Sidecar Plugin** — Optical Claude / Prism / Aurora themes, Auto OS Light/Dark sync, 1-click Scene Presets, GPU-composited `Glides along` composer caret, 19-state pixel mascot (`Clawd` / `Cat` / `Stack`), WebGL2 2D wave Character-Matrix Ripple Sea, and bundled offline `JetBrainsMono Nerd Font` (SIL OFL 1.1) with optional local Claude Desktop variable font extraction.
 
 Zero npm runtime dependencies · Non-invasive CDP live injection (never patches `app.asar`) · Cleanly coexists with `agy-powertools` · MIT License.
 
 ---
 
-## Highlights (`v2.2.0`)
+## Highlights (`v2.2.1`)
 
 - **9 Curated Themes + Auto Follow OS Light/Dark**:
   - Dark: `Claude Warm Dark` (default), `Claude Midnight`, `Prism Obsidian`, `Aurora Gemini`, `Aurora Emerald`, `Aurora Amethyst`.
@@ -28,8 +28,9 @@ Zero npm runtime dependencies · Non-invasive CDP live injection (never patches 
 - **Antigravity 2.30+ UI Polish & GPU Safety**:
   - Covers `.agy-aux-tab`, `.agy-sidebar-row[data-selected="true"]`, `.agy-row-actions`, `[data-testid="interaction-takeover-card"]` (`ask_question` / permission cards), `[data-testid="side-question-panel"]`, and unified `.md-code-surface` code blocks without double outer borders.
   - Explicitly disables `backdrop-filter` on `.xterm`, `[data-testid="bottom-terminal-panel"]`, and `[data-testid="terminal-tab-surface"]` to prevent terminal GPU lag, and preserves `.browser-hole-ancestor` transparency for embedded browser tabs.
-- **Self-Contained Offline Fonts**:
-  - Bundles `JetBrainsMonoNerdFont` (`Regular`, `Bold`, `Italic`) and Claude Desktop variable `.woff2` fonts in `assets/fonts/`, loaded via relative plugin paths + `FontFace` API so it renders identically on fresh Windows / macOS / Linux setups without installing OS fonts.
+- **Offline Fonts (SIL OFL 1.1 Bundled + Optional Local Claude Fonts)**:
+  - Bundles `JetBrainsMonoNerdFont` (`Regular`, `Bold`, `Italic`, licensed under SIL OFL 1.1 — see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)) in `assets/fonts/`, loaded via relative plugin paths + `FontFace` API so it renders identically on fresh Windows / macOS / Linux setups without installing OS fonts.
+  - Proprietary Claude Desktop variable fonts (`assets/fonts/Anthropic*.woff2`) are **not** redistributed in this repository; users with Claude Desktop installed locally can optionally extract them for personal local use with `node scripts/extract-claude-fonts.mjs`.
 
 ---
 
@@ -49,7 +50,16 @@ git clone https://github.com/Sz3RO/agy-claude-style.git "$HOME/.gemini/config/pl
 
 Then enable **Claude Style & Gliding Caret** in **Customizations → Plugins** (or `agy plugin enable agy-claude-style`), and open **Claude Style** from the right Auxiliary Pane **`+`** menu.
 
-### 2. Standalone CDP Setup (for users WITHOUT `agy-powertools`)
+### 2. Optional: Extract Local Claude Desktop Fonts
+
+If you have Claude Desktop installed and want to enable the `Claude` / `Claude + JetBrainsMono` font presets locally:
+
+```bash
+cd ~/.gemini/config/plugins/agy-claude-style
+node scripts/extract-claude-fonts.mjs
+```
+
+### 3. Standalone CDP Setup (for users WITHOUT `agy-powertools`)
 
 Antigravity needs its local Chrome DevTools Protocol port enabled (`--remote-debugging-port`) so the sidecar can inject styles and FX without modifying application files. If you already run `agy-powertools`, CDP is enabled automatically.
 
@@ -58,8 +68,12 @@ If you do **not** use `agy-powertools`, run the built-in CDP Doctor script:
 ```bash
 cd ~/.gemini/config/plugins/agy-claude-style
 
-# Check whether Antigravity's CDP port is active and reachable
+# Show CLI usage and all available flags
+node scripts/cdp-doctor.mjs --help
+
+# Check whether Antigravity's CDP port is active and reachable (exit 0 if ready, 2 if unreachable)
 node scripts/cdp-doctor.mjs check
+node scripts/cdp-doctor.mjs check --json
 
 # Print the exact launch command for your OS
 node scripts/cdp-doctor.mjs launch-cmd --port 9222
@@ -68,6 +82,10 @@ node scripts/cdp-doctor.mjs launch-cmd --port 9222
 node scripts/cdp-doctor.mjs patch-shortcut --port 9222
 # Apply shortcut change once preview looks right:
 node scripts/cdp-doctor.mjs patch-shortcut --port 9222 --apply
+
+# Preview (or add --confirm to execute) launching Antigravity with remote debugging enabled
+node scripts/cdp-doctor.mjs launch --port 9222
+node scripts/cdp-doctor.mjs launch --port 9222 --confirm
 ```
 
 ---
@@ -89,12 +107,16 @@ The sidecar (`sidecars/theme/main.mjs`) watches plugin source file timestamps an
 
 ```text
 agy-claude-style/
+├── .github/workflows/ci.yml       # Ubuntu + Windows Node 22 CI workflow
+├── .gitattributes                 # Consistent LF line endings & binary font rules
+├── .gitignore                     # Ignores node_modules and locally extracted Anthropic fonts
 ├── plugin.json                    # Antigravity 2.0 plugin manifest
-├── package.json                   # Package metadata & node --test scripts
+├── package.json                   # Package metadata, engines (>=22) & node --test scripts
 ├── LICENSE                        # MIT License
+├── THIRD_PARTY_NOTICES.md         # SIL OFL 1.1 & third-party MIT notices
 ├── assets/
 │   ├── logo.svg                   # Plugin icon
-│   └── fonts/                     # Bundled offline JetBrainsMono NF + Claude variable fonts
+│   └── fonts/                     # Bundled JetBrainsMono NF (SIL OFL 1.1); optional local Claude fonts
 ├── lib/
 │   ├── paths.mjs                  # Cross-platform DevToolsActivePort & plugin_data paths
 │   ├── fonts.mjs                  # Relative offline font registry & FontFace loader helpers
@@ -112,7 +134,7 @@ agy-claude-style/
 │   └── main.mjs                   # Sidecar daemon + hot-restart watcher
 ├── scripts/
 │   ├── cdp-doctor.mjs             # Standalone cross-platform CDP diagnostic & launcher CLI
-│   └── extract-claude-fonts.mjs   # Helper to refresh local Claude Desktop variable fonts
+│   └── extract-claude-fonts.mjs   # Opt-in helper to extract local Claude Desktop variable fonts
 └── test/                          # Automated node:test suites (zero external deps)
 ```
 
@@ -120,9 +142,10 @@ agy-claude-style/
 
 ## Credits & License
 
-Licensed under the [MIT License](./LICENSE).
+Licensed under the [MIT License](./LICENSE). Full third-party copyright notices and license texts (including SIL OFL 1.1 for bundled JetBrainsMono Nerd Font and MIT notices for adapted modules) are provided in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
-Special thanks to the open-source projects whose MIT-licensed work inspired and informed parts of this plugin:
-- [Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style) — GPU `Glides along` composer caret architecture, Claude warm aesthetic, and original pixel crab sprites.
+Special thanks to the open-source projects whose work inspired and informed parts of this plugin:
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) & [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) (SIL OFL 1.1 / MIT) — Bundled `JetBrainsMonoNerdFont` offline font family.
+- [Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style) — GPU `Glides along` composer caret architecture, Claude warm aesthetic, and original pixel crab sprite lineage.
 - [0DNANCY/agy-claude-style](https://github.com/0DNANCY/agy-claude-style) (MIT) — 2D wave PDE character-matrix ripple algorithm (`ripple-core.js`), mascot priority FSM (`mascot-core.js`), and dual-layer pixel crab sheets (`crab-assets.js`).
 - [MCRYII/antigravity-custom-themes](https://github.com/MCRYII/antigravity-custom-themes) (MIT) — Antigravity 2.30+ DOM & terminal GPU-performance insights.

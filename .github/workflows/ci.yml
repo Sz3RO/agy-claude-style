@@ -8,13 +8,18 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Syntax check
+        shell: bash
         run: |
           node --check lib/paths.mjs
           node --check lib/fonts.mjs
@@ -30,8 +35,44 @@ jobs:
           node --check sidecars/theme/main.mjs
           node --check scripts/cdp-doctor.mjs
           node --check scripts/extract-claude-fonts.mjs
-      - name: Validate JSON manifests
+          node --check test/cdp-helper.test.mjs
+          node --check test/mascot-fsm.test.mjs
+          node --check test/ripple-engine.test.mjs
+          node --check test/settings.test.mjs
+          node --check test/sidecar-ui.test.mjs
+          node --check test/theme-css.test.mjs
+      - name: Validate JSON manifests & version parity
+        shell: bash
         run: |
-          node -e "for (const f of ['package.json','plugin.json','sidecars/theme/sidecar.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('Manifests OK');"
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          const plugin = JSON.parse(readFileSync('plugin.json', 'utf8'));
+          const sidecar = JSON.parse(readFileSync('sidecars/theme/sidecar.json', 'utf8'));
+          const expected = pkg.version;
+
+          assert.match(expected, /^\d+\.\d+\.\d+$/, `Invalid semver in package.json: ${expected}`);
+          assert.equal(plugin.version, expected, 'plugin.json version mismatch');
+          assert.equal(sidecar.env?.AGY_CLAUDE_STYLE_VERSION, expected, 'sidecar.json version mismatch');
+
+          const checks = [
+            ['lib/caret-client.js', /const VERSION = '([^']+)'/],
+            ['lib/fx-client.js', /const FX_VERSION = '([^']+)'/],
+            ['lib/cdp-host.mjs', /const CLIENT_VERSION = '([^']+)'/]
+          ];
+          for (const [file, re] of checks) {
+            const match = readFileSync(file, 'utf8').match(re);
+            assert.ok(match, `Missing version constant in ${file}`);
+            assert.equal(match[1], expected, `${file} version (${match[1]}) != ${expected}`);
+          }
+          console.log(`Manifests & runtime versions OK (${expected})`);
+          EOF
+      - name: CDP Doctor CLI smoke check
+        shell: bash
+        run: |
+          node scripts/cdp-doctor.mjs --help
+          node scripts/cdp-doctor.mjs launch-cmd --port 9222
       - name: Run automated tests
         run: npm test
