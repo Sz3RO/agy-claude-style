@@ -97,3 +97,12 @@ test('buildThemeCss omits optical glass, topbar blur, and spring animations in S
   const pillMatch = css.match(/\.agy-cs-topbar-pill\s*\{([^}]*)\}/);
   assert.ok(pillMatch && pillMatch[1].includes('backdrop-filter: none;'), 'Disables topbar pill blur when opticalGlass is false');
 });
+
+test('buildThemeCss trims native 75cqh bottom spacer only when compactBottomSpace is enabled', () => {
+  const onCss = buildThemeCss(normalizeSettings({ compactBottomSpace: true }));
+  assert.ok(onCss.includes('[data-testid="autoscroll-viewport"] .flex.items-start[style*="min-height"][style*="cqh"]'));
+  assert.ok(onCss.includes('min-height: 0 !important;'));
+
+  const offCss = buildThemeCss(normalizeSettings({ compactBottomSpace: false }));
+  assert.ok(!offCss.includes('[style*="cqh"]'));
+});

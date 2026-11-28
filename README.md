@@ -6,7 +6,10 @@ Zero npm runtime dependencies · Non-invasive CDP live injection (never patches 
 
 ---
 
-## Highlights (`v2.2.2`)
+## Highlights (`v2.2.3`)
+
+- **Compact Conversation Bottom Space**:
+  - Trims Antigravity's native excessive `min-height: calc(75cqh - 50px)` spacer below the last turn to a clean `48px` bottom padding (toggleable in settings).
 
 - **Fast-Paint Startup (`120ms` burst-poll + deferred font upload)**:
   - Injects the lightweight theme stylesheet immediately upon CDP attach in parallel with page setup, while uploading offline fonts in the background so cold-start theme flash is minimized without modifying `app.asar`.
