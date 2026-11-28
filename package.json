@@ -1,11 +1,16 @@
 {
   "name": "agy-claude-style",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "cdp:check": "node scripts/cdp-doctor.mjs check"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/Sz3RO/agy-claude-style.git"
   },
-  "description": "Claude Code Desktop theme and Glides-along composer caret motion for Antigravity 2.0"
+  "description": "Optical Claude/Prism/Aurora themes, 2D wave ripple sea, 19-state pixel mascot, GPU Glides-along caret, Auto OS Light/Dark, Scene Presets, and bundled offline fonts for Antigravity 2.0"
 }

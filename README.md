@@ -1,44 +1,128 @@
 # agy-claude-style
 
-Optical UI themes (Claude, Prism & Aurora Glass), damped-spring choreography, GPU-composited **Glides along** composer caret, interactive pixel mascots, character-matrix ripple sea, and bundled **JetBrainsMono Nerd Font + Claude Desktop** fonts for **Antigravity 2.0**.
+**Native Antigravity 2.0 Sidecar Plugin** — Optical Claude / Prism / Aurora themes, Auto OS Light/Dark sync, 1-click Scene Presets, GPU-composited `Glides along` composer caret, 19-state pixel mascot (`Clawd` / `Cat` / `Stack`), WebGL2 2D wave Character-Matrix Ripple Sea, and bundled offline fonts (`JetBrainsMono Nerd Font` + Claude Desktop variable fonts).
 
-Designed as a **zero-dependency Native Sidecar Plugin** that coexists cleanly with `agy-powertools` and preserves Antigravity's `.browser-hole-ancestor` embedded browser transparency.
+Zero npm runtime dependencies · Non-invasive CDP live injection (never patches `app.asar`) · Cleanly coexists with `agy-powertools` · MIT License.
 
-## Features
-- **9 Curated Themes (Dark, Light, Optical & Aurora Glass):**
-  - `Claude Warm Dark` (`#262624` + Terracotta `#D97757`)
-  - `Claude Warm Light` (`#FAF9F5` + Clay `#C15F3C`)
-  - `Claude Midnight` (`#161615` + Ember `#E07D5C`)
-  - `Prism Obsidian` (`#0E0E11` + Optical Blue `#4F8BFF`)
-  - `Prism Crystal` (`#F4F7FB` + Sapphire `#2563EB`)
-  - `Aurora Gemini`, `Aurora Emerald`, `Aurora Amethyst` (frosted aurora glass variants)
-  - `Native Antigravity` (keep native colors, run FX & Gliding Caret only)
-- **Optical Glassmorphism & Damped-Spring Choreography:**
-  - Frosted glass composer/popovers with subtle specular top highlights and soft aurora canvas glow.
-  - Damped-spring message entrances, sidebar hover nudge, and tactile button micro-bounce (respects `prefers-reduced-motion`).
-- **Top-Bar Quick Theme Capsule:**
-  - Compact glass switcher in the top-right header to flip themes and FX on the fly (synced bidirectionally to `settings.json` over CDP `Runtime.addBinding`).
-- **Interactive Pixel Mascots (`Clawd`, `Prism Cat`, `Mini Stack`):**
-  - Perched cleanly above the composer; blinks, patrols, hops while typing, shows coding sparks when the agent is working, sleeps (`zzZ`) when idle, and triggers a **Rainbow Prism** Easter egg on 5 rapid clicks. Pauses automatically when hidden (0% CPU).
-- **Character-Matrix Ripple Sea:**
-  - Subtle symbol ripples radiating from clicks on empty chat canvas (0% idle CPU; auto-hides when embedded browser panes are active).
-- **Long Code Block Auto-Collapse:**
-  - Collapses `<pre>` blocks taller than `440px` with a sticky expand/collapse pill showing line count.
-- **GPU-Composited `Glides along` Composer Caret:**
-  - Compositor-thread `transition: transform 80ms ease` with configurable duration (`35–160ms`), easing (`Standard`, `Glide`, `Settle`), width, color, and terracotta glow (enabled by default).
-- **Bundled Self-Contained Fonts (Default: `JetBrains NF`):**
-  - Bundles `JetBrainsMonoNerdFont` (`Regular`, `Bold`, `Italic`) and Claude Desktop variable `.woff2` fonts in `assets/fonts/`, loaded via relative paths (`FontFace` API) — no OS font installation required.
+---
+
+## Highlights (`v2.2.0`)
+
+- **9 Curated Themes + Auto Follow OS Light/Dark**:
+  - Dark: `Claude Warm Dark` (default), `Claude Midnight`, `Prism Obsidian`, `Aurora Gemini`, `Aurora Emerald`, `Aurora Amethyst`.
+  - Light: `Claude Warm Light`, `Prism Crystal`.
+  - Native: `Native Antigravity` (keeps host colors while running Caret & FX).
+  - **Auto Follow OS Light/Dark**: pairs your favorite dark preset and light preset and switches live when Windows / macOS / Linux toggles system appearance.
+- **3 Scene Presets (1-Click)**:
+  - **Full Visuals**: Optical Glassmorphism + Damped-Spring Choreography + 2D Ripple Sea + Pixel Mascot + Caret Glow.
+  - **Deep Focus**: Clean matte canvas + Spring Choreography + GPU Gliding Caret (no ripple/mascot distractions).
+  - **Silent Eco**: Minimal GPU/battery overhead (disables glass, springs, ripple, mascot, and caret glow).
+- **2D Wave PDE + Fractal Noise Character-Matrix Ripple Sea**:
+  - True 2D wave equation solver (`WAVE_STEP = 1/600`) with turbulent speed field, absorbing borders, drifting character clouds, and WebGL2 GPU shader (with Canvas 2D fallback).
+  - **Smart 0% Idle CPU**: Ambient character clouds run on the Home / empty screen; inside active conversations, ambient rendering freezes and the RAF loop stops completely as soon as click ripples settle or while scrolling chat.
+- **19-Animation Pixel Mascot (`Clawd` / `Cat` / `Stack`)**:
+  - Dual-layer `body` + `ink` pixel sprite sheets with priority finite state machine: `idle`, `idle-look`, `idle-wave`, `idle-laptop`, `thinking`, `typing`, `notification` (when waiting on Q&A / permission card), `error`, `happy` (on turn completion), `sleeping` (after 60s idle), and `waking`.
+  - Interactive: click left/right (`poke-left` / `poke-right`), double-click (`tickle`), right-click (wave), drag-and-drop spring throw, 5× rapid click Rainbow Prism Easter egg, and automatic tuck-away when slash-command menus or takeover cards open.
+- **GPU-Composited `Glides along` Composer Caret**:
+  - Ported from `dsh-claude-style`'s compositor model (`transition: transform 80ms ease; will-change: transform`, blink-only animation reset via `getAnimations()`, IME-safe, configurable speed/easing/width/glow).
+- **Antigravity 2.30+ UI Polish & GPU Safety**:
+  - Covers `.agy-aux-tab`, `.agy-sidebar-row[data-selected="true"]`, `.agy-row-actions`, `[data-testid="interaction-takeover-card"]` (`ask_question` / permission cards), `[data-testid="side-question-panel"]`, and unified `.md-code-surface` code blocks without double outer borders.
+  - Explicitly disables `backdrop-filter` on `.xterm`, `[data-testid="bottom-terminal-panel"]`, and `[data-testid="terminal-tab-surface"]` to prevent terminal GPU lag, and preserves `.browser-hole-ancestor` transparency for embedded browser tabs.
+- **Self-Contained Offline Fonts**:
+  - Bundles `JetBrainsMonoNerdFont` (`Regular`, `Bold`, `Italic`) and Claude Desktop variable `.woff2` fonts in `assets/fonts/`, loaded via relative plugin paths + `FontFace` API so it renders identically on fresh Windows / macOS / Linux setups without installing OS fonts.
+
+---
 
 ## Installation
-1. Clone into your global Antigravity plugins folder:
-   ```bash
-   git clone https://github.com/Sz3RO/agy-claude-style.git ~/.gemini/config/plugins/agy-claude-style
-   ```
-2. Ensure Antigravity 2.0 is running with its local CDP debug port (`--remote-debugging-port=0`, enabled automatically if `agy-powertools` is installed).
-3. Open the **Claude Style** panel in Antigravity's auxiliary pane (or use the top-bar capsule) to customize themes, fonts, mascot, FX, and custom CSS.
 
-## Acknowledgements & Inspiration
-Clean-room original implementation inspired by ideas from:
-- [Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style) (GPU compositor `Glides along` caret design)
-- [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) (Optical UI, damped-spring choreography, pixel mascot & workbench polish ideas)
-- [WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) (non-invasive Antigravity 2.0 Sidecar + CDP integration pattern)
+### 1. Install into Antigravity 2.0 Plugins Directory
+
+Clone this repository directly into your Antigravity plugins folder:
+
+```bash
+# Windows (PowerShell)
+git clone https://github.com/Sz3RO/agy-claude-style.git "$HOME\.gemini\config\plugins\agy-claude-style"
+
+# macOS / Linux
+git clone https://github.com/Sz3RO/agy-claude-style.git "$HOME/.gemini/config/plugins/agy-claude-style"
+```
+
+Then enable **Claude Style & Gliding Caret** in **Customizations → Plugins** (or `agy plugin enable agy-claude-style`), and open **Claude Style** from the right Auxiliary Pane **`+`** menu.
+
+### 2. Standalone CDP Setup (for users WITHOUT `agy-powertools`)
+
+Antigravity needs its local Chrome DevTools Protocol port enabled (`--remote-debugging-port`) so the sidecar can inject styles and FX without modifying application files. If you already run `agy-powertools`, CDP is enabled automatically.
+
+If you do **not** use `agy-powertools`, run the built-in CDP Doctor script:
+
+```bash
+cd ~/.gemini/config/plugins/agy-claude-style
+
+# Check whether Antigravity's CDP port is active and reachable
+node scripts/cdp-doctor.mjs check
+
+# Print the exact launch command for your OS
+node scripts/cdp-doctor.mjs launch-cmd --port 9222
+
+# Windows only: preview adding --remote-debugging-port to Desktop / Start Menu shortcuts
+node scripts/cdp-doctor.mjs patch-shortcut --port 9222
+# Apply shortcut change once preview looks right:
+node scripts/cdp-doctor.mjs patch-shortcut --port 9222 --apply
+```
+
+---
+
+## Development & Automated Tests
+
+Requires **Node.js >= 22** (zero external npm packages needed):
+
+```bash
+npm test
+npm run cdp:check
+```
+
+The sidecar (`sidecars/theme/main.mjs`) watches plugin source file timestamps and exits cleanly when files change so Antigravity's `restart_policy: "always"` automatically respawns it with fresh modules. The Aux Pane UI also auto-reloads whenever the sidecar version updates.
+
+---
+
+## Project Layout
+
+```text
+agy-claude-style/
+├── plugin.json                    # Antigravity 2.0 plugin manifest
+├── package.json                   # Package metadata & node --test scripts
+├── LICENSE                        # MIT License
+├── assets/
+│   ├── logo.svg                   # Plugin icon
+│   └── fonts/                     # Bundled offline JetBrainsMono NF + Claude variable fonts
+├── lib/
+│   ├── paths.mjs                  # Cross-platform DevToolsActivePort & plugin_data paths
+│   ├── fonts.mjs                  # Relative offline font registry & FontFace loader helpers
+│   ├── settings.mjs               # Atomic settings store, Auto OS Light/Dark, Scene Presets
+│   ├── theme-css.mjs              # Theme palettes, Antigravity 2.30+ CSS, terminal & hole guards
+│   ├── crab-assets.cjs            # 19 dual-layer pixel crab sprite sheets (MIT)
+│   ├── ripple-engine.cjs          # 2D wave PDE + fractal-noise WebGL2/2D ripple engine (MIT)
+│   ├── mascot-fsm.cjs             # Priority finite state machine for pixel mascot (MIT)
+│   ├── caret-client.js            # GPU Glides-along caret + OS color-scheme watcher
+│   ├── fx-client.js               # Top-bar switcher, 19-state mascot, 2D ripple, code collapse
+│   ├── cdp-host.mjs               # Non-invasive CDP target attach & live push bridge
+│   └── sidecar-ui.mjs             # Auxiliary Pane settings web UI
+├── sidecars/theme/
+│   ├── sidecar.json               # Sidecar entrypoint config
+│   └── main.mjs                   # Sidecar daemon + hot-restart watcher
+├── scripts/
+│   ├── cdp-doctor.mjs             # Standalone cross-platform CDP diagnostic & launcher CLI
+│   └── extract-claude-fonts.mjs   # Helper to refresh local Claude Desktop variable fonts
+└── test/                          # Automated node:test suites (zero external deps)
+```
+
+---
+
+## Credits & License
+
+Licensed under the [MIT License](./LICENSE).
+
+Special thanks to the open-source projects whose MIT-licensed work inspired and informed parts of this plugin:
+- [Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style) — GPU `Glides along` composer caret architecture, Claude warm aesthetic, and original pixel crab sprites.
+- [0DNANCY/agy-claude-style](https://github.com/0DNANCY/agy-claude-style) (MIT) — 2D wave PDE character-matrix ripple algorithm (`ripple-core.js`), mascot priority FSM (`mascot-core.js`), and dual-layer pixel crab sheets (`crab-assets.js`).
+- [MCRYII/antigravity-custom-themes](https://github.com/MCRYII/antigravity-custom-themes) (MIT) — Antigravity 2.30+ DOM & terminal GPU-performance insights.
