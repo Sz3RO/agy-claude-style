@@ -6,7 +6,11 @@ Zero npm runtime dependencies · Non-invasive CDP live injection (never patches 
 
 ---
 
-## Highlights (`v2.2.3`)
+## Highlights (`v2.3.0`)
+
+- **Auto-Update & Old-Version Reminder**:
+  - Periodically checks GitHub (`raw.githubusercontent.com` with Releases fallback, 6-hour cache, delayed 8s after boot so cold-start paint stays instant) and notifies users running an older version via both the Sidecar Panel banner and a dismissible in-app toast / Top-Bar badge.
+  - One-click **Update Now** safely runs `git pull --ff-only` (only when the working tree is clean, preserving local settings and optional Claude Desktop fonts) and auto-restarts the sidecar.
 
 - **Compact Conversation Bottom Space**:
   - Trims Antigravity's native excessive `min-height: calc(75cqh - 50px)` spacer below the last turn to a clean `48px` bottom padding (toggleable in settings).

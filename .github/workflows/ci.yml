@@ -24,6 +24,7 @@ jobs:
           node --check lib/paths.mjs
           node --check lib/fonts.mjs
           node --check lib/settings.mjs
+          node --check lib/updater.mjs
           node --check lib/theme-css.mjs
           node --check lib/cdp-host.mjs
           node --check lib/sidecar-ui.mjs
@@ -41,6 +42,7 @@ jobs:
           node --check test/settings.test.mjs
           node --check test/sidecar-ui.test.mjs
           node --check test/theme-css.test.mjs
+          node --check test/updater.test.mjs
       - name: Validate JSON manifests & version parity
         shell: bash
         run: |

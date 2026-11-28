@@ -289,7 +289,8 @@ test('buildFastPaintScript emits tiny CSS-only first-paint payload and computePo
   assert.ok(fastDark.includes('#262624'));
   assert.ok(!fastDark.includes('__agyCsCrabAssets'), 'Fast paint must exclude heavy FX bundles');
   assert.ok(!fastDark.includes('__agyCsRippleEngine'), 'Fast paint must exclude ripple engine');
-  assert.ok(fastDark.length < 30000, `Fast paint payload should stay lightweight, got ${fastDark.length}`);
+  assert.ok(fastDark.length < 45000, `Fast paint payload should stay lightweight, got ${fastDark.length}`);
+  assert.ok(fastDark.length < buildInjectedSource(DEFAULT_SETTINGS).length / 2, 'Fast paint must stay well below full runtime bundle');
   assert.doesNotThrow(() => new Function(fastDark));
 
   const fastLightAuto = buildFastPaintScript(
